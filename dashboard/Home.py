@@ -18,7 +18,7 @@ df = load_data()
 # SIDEBAR
 # =========================
 
-st.sidebar.title("🍽️ ReviewIQ")
+st.sidebar.title(" Revu")
 
 st.sidebar.markdown(
     """
