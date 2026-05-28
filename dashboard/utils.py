@@ -5,10 +5,7 @@ import streamlit as st
 # DATABASE CONNECTION
 # =====================================================
 
-DATABASE_URL = (
-    "postgresql://postgres:2007"
-    "@localhost:5432/restaurant_review"
-)
+DATABASE_URL = st.secrets["DATABASE_URL"]
 
 engine = create_engine(DATABASE_URL)
 
