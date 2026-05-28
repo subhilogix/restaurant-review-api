@@ -7,11 +7,16 @@ class ReviewCreate(BaseModel):
     review_text: Optional[str] = None
 
 class ReviewResponse(BaseModel):
-    id:int
-    user_id:int
-    restaurant_id:int
-    rating:int
-    review_text: Optional[str]
 
+    id: int
+    user_id: int
+    restaurant_id: int
+    rating: int
+    review_text: str
+    severity: str
+    sentiment: str
+    sentiment_score: float
+    auto_response: str | None = None
+    keywords: str | None = None
     class Config:
         from_attributes = True

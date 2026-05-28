@@ -3,14 +3,22 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
-
 from app.models.review import Review
 from app.models.restaurant import Restaurant
 from app.models.user import User
-
+from app.services.nlp_service import analyze_sentiment
+from app.services.severity_service import (
+    classify_severity
+)
 from app.schemas.review_schema import (
     ReviewCreate,
     ReviewResponse
+)
+from app.services.response_service import (
+    generate_auto_response
+)
+from app.services.keyword_service import (
+    extract_keywords
 )
 router = APIRouter(
     prefix="/reviews",
@@ -25,6 +33,7 @@ def create_review(
     review: ReviewCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
+
 ):
 
     restaurant = db.query(Restaurant).filter(
@@ -36,20 +45,41 @@ def create_review(
             status_code=404,
             detail="Restaurant not found"
         )
+    
 
+    # NLP SENTIMENT ANALYSIS
+    sentiment_result = analyze_sentiment(
+        review.review_text
+    )
+    # SEVERITY CLASSIFICATION
+    severity = classify_severity(
+    review.review_text,
+    sentiment_result["score"]
+)
+    auto_response = generate_auto_response(
+        severity
+)
+    keywords = extract_keywords(
+    review.review_text
+)
     new_review = Review(
         user_id=current_user.id,
         restaurant_id=review.restaurant_id,
         rating=review.rating,
-        review_text=review.review_text
+        review_text=review.review_text,
+        auto_response=auto_response,
+        sentiment=sentiment_result["sentiment"],
+        sentiment_score=sentiment_result["score"],
+        keywords=keywords,
+        severity=severity
+        
     )
-
+    
     db.add(new_review)
     db.commit()
     db.refresh(new_review)
 
     return new_review
-
 @router.get(
     "/restaurant/{restaurant_id}",
     response_model=list[ReviewResponse]
